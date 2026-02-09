@@ -588,8 +588,8 @@ pub enum InvalidBlockHeaderError {
     GasLimitTooFarFromParent,
     #[error("Base fee per gas is incorrect")]
     BaseFeePerGasIncorrect,
-    #[error("Timestamp is not greater than parent timestamp")]
-    TimestampNotGreaterThanParent,
+    #[error("Timestamp is less than parent timestamp")]
+    TimestampLessThanParent,
     #[error("Block number is not one greater than parent number")]
     BlockNumberNotOneGreater,
     #[error("Extra data is too long")]
@@ -660,8 +660,11 @@ pub fn validate_block_header(
         return Err(InvalidBlockHeaderError::BaseFeePerGasIncorrect);
     }
 
-    if header.timestamp <= parent_header.timestamp {
-        return Err(InvalidBlockHeaderError::TimestampNotGreaterThanParent);
+    // L2/Rollup mode: allow equal timestamps for sub-second block times.
+    // Ethereum L1 requires strict inequality (>), but L2s like Optimism, Arbitrum,
+    // and Rollkit allow equal timestamps (>=) for multiple blocks per second.
+    if header.timestamp < parent_header.timestamp {
+        return Err(InvalidBlockHeaderError::TimestampLessThanParent);
     }
 
     if header.number != parent_header.number + 1 {

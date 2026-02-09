@@ -407,7 +407,8 @@ fn validate_timestamp(
     attributes: &PayloadAttributesV3,
     head_block: &BlockHeader,
 ) -> Result<(), RpcErr> {
-    if attributes.timestamp <= head_block.timestamp {
+    // L2/Rollup mode: allow equal timestamps for sub-second block times.
+    if attributes.timestamp < head_block.timestamp {
         return Err(RpcErr::InvalidPayloadAttributes(
             "invalid timestamp".to_string(),
         ));

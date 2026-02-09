@@ -50,7 +50,7 @@ fn validate_header(header: &BlockHeader, parent: &BlockHeader) -> Result<()>
 |-------|-------------|
 | Parent hash | Must match parent block's hash |
 | Block number | Must be parent.number + 1 |
-| Timestamp | Must be > parent.timestamp |
+| Timestamp | Must be >= parent.timestamp (L2 mode allows equal for sub-second blocks) |
 | Gas limit | Must be within bounds of parent (EIP-1559) |
 | Base fee | Must match calculated value (EIP-1559) |
 | Difficulty | Must be 0 (post-Merge) |
